@@ -9,6 +9,7 @@
 #include "dielectric.hpp"
 
 #include "checker.hpp"
+#include "image.hpp"
 
 void bouncingSphere() {
     HittableList world {};
@@ -46,32 +47,28 @@ void bouncingSphere() {
         }
     }
 
-    auto material1 = make_shared<Dielectric>(1.5);
-    world.add(make_shared<Sphere>(Point3(0, 1, 0), 1.0, material1));
+    auto earth_texture = make_shared<ImageTexture>("assets/textures/1kloc.png");
+    auto material3 = make_shared<Lambertian>(earth_texture);
 
-    auto material2 = make_shared<Lambertian>(Color3(0.4, 0.2, 0.1));
-    world.add(make_shared<Sphere>(Point3(-4, 1, 0), 1.0, material2));
-
-    auto material3 = make_shared<Metal>(Color3(0.7, 0.6, 0.5), 0.0);
     world.add(make_shared<Sphere>(Point3(4, 1, 0), 1.0, material3));
 
     world = HittableList(make_shared<BVH_Node>(world));
-    Camera cam {};
+    Camera camera {};
 
-    cam.aspect_ratio      = 16.0 / 9.0;
-    cam.image_width       = ImageResolution::SD;
-    cam.samples_per_pixel = 50;
-    cam.max_depth         = 50;
+    camera.aspect_ratio      = 16.0 / 9.0;
+    camera.image_width       = ImageResolution::UHD_8K;
+    camera.samples_per_pixel = 500;
+    camera.max_depth         = 50;
 
-    cam.v_fov     = 20;
-    cam.look_from = { 13,2,3 };
-    cam.look_at   = { 0,0,0 };
-    cam.vup      = { 0,1,0 };
+    camera.v_fov     = 20;
+    camera.look_from = { 4,1.5,7 };
+    camera.look_at   = { 4,1,0 };
+    camera.vup      = { 0,1,0 };
 
-    cam.defocus_angle = 0.6;
-    cam.focus_distance    = 10.0;
+    camera.defocus_angle  = 0.3;
+    camera.focus_distance = 7.0;
 
-    cam.render(world);
+    camera.render(world);
 }
 
 void checkeredSphere() {
@@ -88,11 +85,11 @@ void checkeredSphere() {
 
     camera.aspect_ratio      = 16.0 / 9.0;
     camera.image_width       = 400;
-    camera.samples_per_pixel = 100;
-    camera.max_depth         = 50;
+    camera.samples_per_pixel = 50;
+    camera.max_depth         = 25;
 
     camera.v_fov     = 20;
-    camera.look_from = { 13,2,3 };
+    camera.look_from = { 12.5,2,3 };
     camera.look_at   = { 0,0,0 };
     camera.vup      = { 0,1,0 };
 
@@ -101,6 +98,27 @@ void checkeredSphere() {
     camera.render(world);
 }
 
+void earthSphere() {
+    auto earth_texture = make_shared<ImageTexture>("assets/textures/1kloc.png");
+    auto earth_surface = make_shared<Lambertian>(earth_texture);
+    auto globe = make_shared<Sphere>(Point3(0, 0, 0), 2, earth_surface);
+
+    Camera camera {};
+
+    camera.aspect_ratio      = 16.0 / 9.0;
+    camera.image_width       = 400;
+    camera.samples_per_pixel = 100;
+    camera.max_depth         = 50;
+
+    camera.v_fov     = 20;
+    camera.look_from = { 0, 0, 12 };
+    camera.look_at   = { 0, 0, 0 };
+    camera.vup       = { 0, 1, 0 };
+
+    camera.defocus_angle = 0;
+
+    camera.render(HittableList(globe));
+}
 int main() {
     switch (1) {
         case 1:
@@ -108,6 +126,9 @@ int main() {
             break;
         case 2:
             checkeredSphere();
+            break;
+        case 3:
+            earthSphere();
             break;
     }
 }

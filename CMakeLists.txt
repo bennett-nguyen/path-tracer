@@ -50,20 +50,20 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O2 -DNDEBUG")
 # Suppress all warnings, debugging information, and perform optimizations for dependency files
 set_source_files_properties(${DEPS_FILES} PROPERTIES COMPILE_FLAGS "-w -g0 -O2 -DNDEBUG")
 
-add_executable(${PROJECT_NAME} ${MAIN_SOURCE_FILES} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${MAIN_SOURCE_FILES} ${SOURCE_FILES} ${DEP_FILES})
 
 if ((${CMAKE_SYSTEM_NAME} STREQUAL "Linux"))
     target_link_libraries(${PROJECT_NAME})
 endif()
 
-#add_custom_command(
-#        TARGET ${PROJECT_NAME} POST_BUILD
-#        COMMAND bash -c "mkdir -pv ../bin/resources"
-#        VERBATIM
-#)
-#
-#add_custom_command(
-#        TARGET ${PROJECT_NAME} POST_BUILD
-#        COMMAND bash -c "cp -ruv ../src/resources ../bin"
-#        VERBATIM
-#)
+add_custom_command(
+    TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND bash -c "mkdir -pv ../bin/assets"
+    VERBATIM
+)
+
+add_custom_command(
+    TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND bash -c "cp -ruv ../src/assets ../bin"
+    VERBATIM
+)

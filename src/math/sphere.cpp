@@ -26,7 +26,7 @@ void Sphere::getSphereUVs(double &u, double &v, const Point3 &p) {
     const double theta = std::acos(-p.y());
     const double phi = std::atan2(-p.z(), p.x()) + M_PI;
 
-    u = phi / 2 * M_PI;
+    u = phi / (2.0 * M_PI);
     v = theta / M_PI;
 }
 
@@ -61,7 +61,7 @@ bool Sphere::hit(const Ray &ray, const Interval &interval, HitRecord &record) co
     const Vector3 outward_normal = (record.where - current_center) / radius;
     record.setFaceNormal(ray, outward_normal);
     record.material = material;
-    getSphereUVs(record.u, record.v, record.where);
+    getSphereUVs(record.u, record.v, outward_normal);
 
     return true;
 }
